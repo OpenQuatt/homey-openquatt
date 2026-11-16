@@ -34,6 +34,7 @@ Pair your Heatpump Controller Q-edition in seconds — it is discovered automati
 | Room setpoint (as selected by the controller) | live |
 | Dew point (as selected by the controller) | live |
 | Power in, heat output, cooling output | live |
+| Heat demand (Power House) | live, the power Power House asks for; empty under the heating curve and while cooling |
 | COP and EER | live |
 | Water flow | live, in L/h |
 | Control mode (CM0…CM100) | live, as label and as a number for Insights |

@@ -104,6 +104,8 @@ test('normalises web server v3 frame ids to the object_id form', async () => {
         '{"id":"binary_sensor/HP1 - Defrost","domain":"binary_sensor","name":"HP1 - Defrost","value":false,"state":"OFF"}',
         '{"id":"switch/OpenQuatt Enabled","domain":"switch","name":"OpenQuatt Enabled","value":true,"state":"ON"}',
         '{"id":"text_sensor/Control Mode","domain":"text_sensor","name":"Control Mode","value":"CM98","state":"CM98"}',
+        // An en dash is one character, so one underscore, as in ESPHome's own object_id.
+        '{"id":"sensor/Power House \u2013 P_req","domain":"sensor","name":"Power House \u2013 P_req","value":1850,"state":"1850 W"}',
       ];
       for (const frame of frames) stream.write(`event: state\r\ndata: ${frame}\r\n\r\n`);
 
@@ -114,6 +116,7 @@ test('normalises web server v3 frame ids to the object_id form', async () => {
         'binary_sensor-hp1_-_defrost',
         'switch-openquatt_enabled',
         'text_sensor-control_mode',
+        'sensor-power_house___p_req',
       ]);
       // The rest of the frame is passed through untouched.
       assert.equal(states[2].value, true);

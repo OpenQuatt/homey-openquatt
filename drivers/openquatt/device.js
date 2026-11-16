@@ -83,6 +83,7 @@ const MIGRATED_CAPABILITIES = [
   'onoff.run_extension',
   'oq_run_extension_stop',
   'oq_run_extension_cooling',
+  'oq_heat_demand',
   // HP2's come with the first frame the controller reports for it.
   ...unitCapabilities('hp1').map(([, capability]) => capability),
 ];
@@ -185,6 +186,12 @@ const ROOM_TEMPERATURE_SOURCE_ID = 'select-room_temperature_source';
 // done once the stream reports the new option, within this time.
 const HEATING_STRATEGY_ID = 'select-heating_control_mode';
 const STRATEGY_CONFIRM_MS = 15000;
+
+// The heat Power House asks for ("Power House – P_req"), what the web app
+// shows as its requested power. The firmware leaves the last figure standing
+// once Power House stops steering, under the heating curve or while cooling,
+// so the capability only carries it while Power House runs.
+const HEAT_DEMAND_ID = 'sensor-power_house___p_req';
 
 // The aux relay function select is `internal: true` in the firmware, so it is
 // absent from the event stream and has to be polled via REST.
@@ -926,6 +933,12 @@ class OpenQuattDevice extends Homey.Device {
         this.setCapabilityValue('oq_heating_strategy', OPTION_TO_STRATEGY[state.state] || null)
           .catch(this.error);
       }
+      this._updateHeatDemand();
+      return;
+    }
+
+    if (state.id === HEAT_DEMAND_ID) {
+      this._updateHeatDemand();
       return;
     }
 
@@ -962,6 +975,7 @@ class OpenQuattDevice extends Homey.Device {
     const previous = this._controlModeCode;
     this._controlModeCode = code;
     this._setControlModeNumber(code);
+    this._updateHeatDemand();
 
     // Skip triggers on the very first value after (re)connect.
     if (previous === null) return;
@@ -1002,6 +1016,17 @@ class OpenQuattDevice extends Homey.Device {
     const match = /^CM(\d+)$/i.exec(code);
     this.setCapabilityValue('oq_control_mode_number', match ? Number(match[1]) : null)
       .catch(this.error);
+  }
+
+  // Power House steers while it is the heating strategy and the controller is
+  // not cooling, the same test the firmware runs; otherwise the figure it left
+  // behind is stale and the capability stays empty (see HEAT_DEMAND_ID).
+  _updateHeatDemand() {
+    if (!this.hasCapability('oq_heat_demand')) return;
+    const steering = this._entities[HEATING_STRATEGY_ID]?.state === STRATEGY_TO_OPTION.power_house
+      && !this.isCooling();
+    const value = steering ? this._entities[HEAT_DEMAND_ID]?.value ?? null : null;
+    this.setCapabilityValue('oq_heat_demand', value).catch(this.error);
   }
 
   // The first value per entity only records state, so the replay burst after

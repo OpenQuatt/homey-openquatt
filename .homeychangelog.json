@@ -111,5 +111,9 @@
   "1.21.0": {
     "en": "New flow card to set the temperature hysteresis of the aux relay (R2). A larger value keeps a relay that waits for the supply temperature from switching off on the short dip of cold water at a quick restart.",
     "nl": "Nieuwe flowkaart om de temperatuurhysterese van het hulprelais (R2) te zetten. Een grotere waarde voorkomt dat een relais dat op de aanvoertemperatuur wacht uitschakelt tijdens de korte dip van koud water bij een snelle herstart."
+  },
+  "1.22.0": {
+    "en": "The device now shows the Power House heat demand, the power Power House asks the heat pump for. The web app calls it Requested power. Insights logs it and you can put it on a Homey dashboard. It stays empty under the heating curve and while cooling, when Power House does not steer.",
+    "nl": "Het apparaat toont nu de warmtevraag van Power House, het vermogen dat Power House aan de warmtepomp vraagt. De web-app noemt dit Gevraagd vermogen. Inzichten houdt de waarde bij en je kunt hem op een Homey-dashboard zetten. Onder de stooklijn en tijdens koelen blijft hij leeg, want dan stuurt Power House niet."
   }
 }

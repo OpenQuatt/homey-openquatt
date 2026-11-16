@@ -19,6 +19,7 @@ const ALL_CAPABILITIES = [
   'measure_temperature.setpoint',
   'measure_power',
   'oq_heat_power',
+  'oq_heat_demand',
   'oq_cool_power',
   'oq_cop',
   'oq_eer',
@@ -191,6 +192,33 @@ test('the heating strategy maps onto its picker', () => {
 
   device._onState({ id: 'select-heating_control_mode', state: 'Zone control', value: 2 });
   assert.equal(device.capabilityValues.oq_heating_strategy, null);
+});
+
+test('the Power House heat demand only shows while Power House steers', () => {
+  const device = makeDevice();
+  const demand = value => device._onState({ id: 'sensor-power_house___p_req', value, state: `${value} W` });
+
+  device._onState({ id: 'select-heating_control_mode', state: 'Power House', value: 0 });
+  device._onState({ id: 'text_sensor-control_mode', state: 'CM2' });
+  demand(1850);
+  assert.equal(device.capabilityValues.oq_heat_demand, 1850);
+
+  // Under the heating curve the firmware keeps its last figure; it is stale.
+  device._onState({ id: 'select-heating_control_mode', state: 'Water Temperature Control (heating curve)', value: 1 });
+  assert.equal(device.capabilityValues.oq_heat_demand, null);
+  demand(1850);
+  assert.equal(device.capabilityValues.oq_heat_demand, null);
+
+  // Back on Power House the figure that is known shows straight away.
+  device._onState({ id: 'select-heating_control_mode', state: 'Power House', value: 0 });
+  assert.equal(device.capabilityValues.oq_heat_demand, 1850);
+
+  // Cooling stops Power House as well.
+  device._onState({ id: 'text_sensor-control_mode', state: 'CM5' });
+  assert.equal(device.capabilityValues.oq_heat_demand, null);
+  device._onState({ id: 'text_sensor-control_mode', state: 'CM0' });
+  demand(0);
+  assert.equal(device.capabilityValues.oq_heat_demand, 0);
 });
 
 test('extended heating reads back onto its toggle and pickers', () => {
