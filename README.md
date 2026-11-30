@@ -153,6 +153,11 @@ The supply target goes further: it replaces the heating curve's own target, room
 
 **OpenQuatt Chill** — one Chill to steer from the dashboard:
 
+<p align="center">
+  <img src=".github/chill-widget-light.png" alt="Chill widget (light)" width="380">
+  <img src=".github/chill-widget-dark.png" alt="Chill widget (dark)" width="380">
+</p>
+
 - The room temperature and humidity, the target with − and + buttons, and off / auto / cool / heat in one tap
 - A status badge (heating, cooling, off, blocked, fault, no connection) and a footer that warns about a full or missing water tank or tells why the unit is blocked
 - Pick the Chill in the widget's device setting; place one widget per Chill
