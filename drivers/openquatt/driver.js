@@ -6,6 +6,14 @@ const { SOURCE_TO_OPTION } = require('../../lib/heatingEnableSources');
 const { ROOM_SOURCE_TO_OPTION } = require('../../lib/roomTemperatureSources');
 const { dewPoint } = require('../../lib/dewPoint');
 
+// The ESPHome project an OpenQuatt controller announces over mDNS ("openquatt.openquatt", or
+// "openquatt.test" for test builds). OpenChill controllers announce "openquatt.openchill" and
+// are no controllers: they pair through OpenQuatt and come in as Chill devices.
+function isOpenQuattController(result) {
+  const project = String(((result && result.txt) || {}).project_name || '');
+  return project.startsWith('openquatt.') && !project.startsWith('openquatt.openchill');
+}
+
 // Flow dropdown id -> option string as the firmware select expects it.
 const SILENT_OVERRIDE_OPTIONS = { schedule: 'Schedule', on: 'On', off: 'Off' };
 const CM_OVERRIDE_OPTIONS = {
@@ -203,7 +211,7 @@ class OpenQuattDriver extends Homey.Driver {
 
   async onPairListDevices() {
     const strategy = this.getDiscoveryStrategy();
-    const results = Object.values(strategy.getDiscoveryResults());
+    const results = Object.values(strategy.getDiscoveryResults()).filter(isOpenQuattController);
 
     return results.map(result => ({
       name: result.name || 'OpenQuatt',
@@ -215,3 +223,4 @@ class OpenQuattDriver extends Homey.Driver {
 }
 
 module.exports = OpenQuattDriver;
+module.exports.isOpenQuattController = isOpenQuattController;

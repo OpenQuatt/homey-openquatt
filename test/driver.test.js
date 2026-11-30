@@ -173,3 +173,23 @@ test('a refused threshold leaves extended heating untouched', async () => {
   }), /HTTP 404/);
   assert.deepEqual(switched, []);
 });
+
+test('pairing lists OpenQuatt controllers only, not OpenChill or other ESPHome devices', async () => {
+  const driver = Object.create(OpenQuattDriver.prototype);
+  const result = (id, project) => ({
+    id, name: id, address: `10.0.0.${id.length}`, txt: project === undefined ? {} : { project_name: project },
+  });
+  driver.getDiscoveryStrategy = () => ({
+    getDiscoveryResults: () => ({
+      a: result('openquatt', 'openquatt.openquatt'),
+      b: result('chill-controller-faed50', 'openquatt.openchill'),
+      c: result('kitchen-sensor', 'acme.sensor'),
+      d: result('plain-esphome'),
+      e: result('openquatt-hil', 'openquatt.test'),
+    }),
+  });
+  const devices = await driver.onPairListDevices();
+  assert.deepEqual(devices.map(device => device.data.id), ['openquatt', 'openquatt-hil']);
+  assert.deepEqual(devices[0], { name: 'openquatt', data: { id: 'openquatt' }, store: { address: '10.0.0.9' } });
+  assert.equal(OpenQuattDriver.isOpenQuattController(null), false);
+});
