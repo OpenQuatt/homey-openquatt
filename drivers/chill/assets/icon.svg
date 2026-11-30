@@ -1,9 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
-  <path fill="#000" fill-rule="evenodd" d="M110 90 H390 A40 40 0 0 1 430 130 V370 A40 40 0 0 1 390 410 H110 A40 40 0 0 1 70 370 V130 A40 40 0 0 1 110 90 Z
-    M128 142 H372 A8 8 0 0 1 380 150 V158 A8 8 0 0 1 372 166 H128 A8 8 0 0 1 120 158 V150 A8 8 0 0 1 128 142 Z
-    M128 186 H372 A8 8 0 0 1 380 194 V202 A8 8 0 0 1 372 210 H128 A8 8 0 0 1 120 202 V194 A8 8 0 0 1 128 186 Z
-    M128 230 H372 A8 8 0 0 1 380 238 V246 A8 8 0 0 1 372 254 H128 A8 8 0 0 1 120 246 V238 A8 8 0 0 1 128 230 Z
-    M128 330 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 Z
-    M300 296 H370 A10 10 0 0 1 380 306 V354 A10 10 0 0 1 370 364 H300 A10 10 0 0 1 290 354 V306 A10 10 0 0 1 300 296 Z
-    M335 308 C335 308 318 329 318 339 A17 17 0 0 0 352 339 C352 329 335 308 335 308 Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <title>Quatt Chill</title>
+  <!-- The Chill icon of the OpenQuatt web app (front of the unit: grille, water tank with window). -->
+  <g fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="5" y="2.75" width="14" height="18.5" rx="5"/>
+    <path d="M5 14.2h14"/>
+    <path d="M9 7.2h.01"/>
+    <path d="M12 7.2h.01"/>
+    <path d="M15 7.2h.01"/>
+    <path d="M10.5 10.2h.01"/>
+    <path d="M13.5 10.2h.01"/>
+    <path d="M15 16.9v1.6"/>
+  </g>
 </svg>
