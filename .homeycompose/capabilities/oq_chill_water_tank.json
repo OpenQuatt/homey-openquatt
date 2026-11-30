@@ -1,0 +1,41 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Water tank",
+    "nl": "Waterbak"
+  },
+  "values": [
+    {
+      "id": "ok",
+      "title": {
+        "en": "OK",
+        "nl": "In orde"
+      }
+    },
+    {
+      "id": "half",
+      "title": {
+        "en": "Half full",
+        "nl": "Halfvol"
+      }
+    },
+    {
+      "id": "full",
+      "title": {
+        "en": "Full",
+        "nl": "Vol"
+      }
+    },
+    {
+      "id": "missing",
+      "title": {
+        "en": "Missing",
+        "nl": "Ontbreekt"
+      }
+    }
+  ],
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/icon.svg"
+}

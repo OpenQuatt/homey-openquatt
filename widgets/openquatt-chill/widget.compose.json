@@ -1,0 +1,29 @@
+{
+  "name": {
+    "en": "OpenQuatt Chill",
+    "nl": "OpenQuatt Chill"
+  },
+  "height": 236,
+  "transparent": false,
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "class": "airconditioning"
+    }
+  },
+  "api": {
+    "getChill": {
+      "method": "GET",
+      "path": "/chill"
+    },
+    "setMode": {
+      "method": "POST",
+      "path": "/mode"
+    },
+    "setTarget": {
+      "method": "POST",
+      "path": "/target"
+    }
+  }
+}

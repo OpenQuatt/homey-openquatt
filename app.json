@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "nl.openquatt",
-  "version": "1.22.0",
+  "version": "1.23.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -63,6 +63,84 @@
   },
   "flow": {
     "triggers": [
+      {
+        "id": "chill_heating_started",
+        "title": {
+          "en": "Started heating",
+          "nl": "Is begonnen met verwarmen"
+        },
+        "hint": {
+          "en": "OpenQuatt switched the Chill to heating.",
+          "nl": "OpenQuatt heeft de Chill op verwarmen gezet."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=chill"
+          }
+        ]
+      },
+      {
+        "id": "chill_cooling_started",
+        "title": {
+          "en": "Started cooling",
+          "nl": "Is begonnen met koelen"
+        },
+        "hint": {
+          "en": "OpenQuatt switched the Chill to cooling.",
+          "nl": "OpenQuatt heeft de Chill op koelen gezet."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=chill"
+          }
+        ]
+      },
+      {
+        "id": "chill_stopped",
+        "title": {
+          "en": "Stopped heating or cooling",
+          "nl": "Is gestopt met verwarmen of koelen"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=chill"
+          }
+        ]
+      },
+      {
+        "id": "chill_water_tank_attention",
+        "title": {
+          "en": "The water tank is full or missing",
+          "nl": "De waterbak is vol of ontbreekt"
+        },
+        "tokens": [
+          {
+            "name": "state",
+            "type": "string",
+            "title": {
+              "en": "Water tank",
+              "nl": "Waterbak"
+            },
+            "example": {
+              "en": "Full",
+              "nl": "Vol"
+            }
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=chill"
+          }
+        ]
+      },
       {
         "id": "control_mode_changed",
         "title": {
@@ -440,6 +518,52 @@
     ],
     "conditions": [
       {
+        "id": "chill_is_heating",
+        "title": {
+          "en": "Is !{{heating|not heating}}",
+          "nl": "Is !{{aan het verwarmen|niet aan het verwarmen}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=chill"
+          }
+        ]
+      },
+      {
+        "id": "chill_is_cooling",
+        "title": {
+          "en": "Is !{{cooling|not cooling}}",
+          "nl": "Is !{{aan het koelen|niet aan het koelen}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=chill"
+          }
+        ]
+      },
+      {
+        "id": "chill_water_tank_ok",
+        "title": {
+          "en": "The water tank !{{is|is not}} fine",
+          "nl": "De waterbak !{{is|is niet}} in orde"
+        },
+        "hint": {
+          "en": "Fine means in place and not full; half full still counts as fine.",
+          "nl": "In orde betekent geplaatst en niet vol; halfvol telt nog als in orde."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=chill"
+          }
+        ]
+      },
+      {
         "id": "is_cooling",
         "title": {
           "en": "Is !{{cooling|not cooling}}",
@@ -804,6 +928,55 @@
       }
     ],
     "actions": [
+      {
+        "id": "chill_set_fan",
+        "title": {
+          "en": "Set the fan speed",
+          "nl": "Zet de ventilatorstand"
+        },
+        "titleFormatted": {
+          "en": "Set the fan speed to [[fan]]",
+          "nl": "Zet de ventilatorstand op [[fan]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=chill"
+          },
+          {
+            "name": "fan",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "low",
+                "label": {
+                  "en": "Low",
+                  "nl": "Laag"
+                }
+              },
+              {
+                "id": "normal",
+                "label": {
+                  "en": "Normal",
+                  "nl": "Normaal"
+                }
+              },
+              {
+                "id": "high",
+                "label": {
+                  "en": "High",
+                  "nl": "Hoog"
+                }
+              }
+            ]
+          }
+        ],
+        "hint": {
+          "en": "OpenQuatt sends this speed along whenever the Chill runs.",
+          "nl": "OpenQuatt stuurt deze stand mee zodra de Chill draait."
+        }
+      },
       {
         "id": "set_silent_override",
         "title": {
@@ -1776,6 +1949,87 @@
   "drivers": [
     {
       "name": {
+        "en": "Quatt Chill (via OpenQuatt)",
+        "nl": "Quatt Chill (via OpenQuatt)"
+      },
+      "class": "airconditioning",
+      "capabilities": [
+        "onoff",
+        "thermostat_mode",
+        "target_temperature",
+        "measure_temperature",
+        "measure_humidity",
+        "oq_chill_status",
+        "oq_chill_fan",
+        "oq_chill_compressor",
+        "oq_chill_water_tank",
+        "alarm_generic",
+        "measure_temperature.water_in",
+        "measure_temperature.water_out"
+      ],
+      "capabilitiesOptions": {
+        "target_temperature": {
+          "title": {
+            "en": "Target temperature",
+            "nl": "Doeltemperatuur"
+          },
+          "min": 16,
+          "max": 31,
+          "step": 0.5
+        },
+        "measure_temperature": {
+          "title": {
+            "en": "Room temperature",
+            "nl": "Ruimtetemperatuur"
+          }
+        },
+        "alarm_generic": {
+          "title": {
+            "en": "Fault",
+            "nl": "Storing"
+          }
+        },
+        "measure_temperature.water_in": {
+          "title": {
+            "en": "Water in",
+            "nl": "Water in"
+          }
+        },
+        "measure_temperature.water_out": {
+          "title": {
+            "en": "Water out",
+            "nl": "Water uit"
+          }
+        }
+      },
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "images": {
+        "small": "/drivers/chill/assets/images/small.png",
+        "large": "/drivers/chill/assets/images/large.png",
+        "xlarge": "/drivers/chill/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "chill"
+    },
+    {
+      "name": {
         "en": "OpenQuatt Controller",
         "nl": "OpenQuatt Controller"
       },
@@ -2164,6 +2418,37 @@
     }
   ],
   "widgets": {
+    "openquatt-chill": {
+      "name": {
+        "en": "OpenQuatt Chill",
+        "nl": "OpenQuatt Chill"
+      },
+      "height": 236,
+      "transparent": false,
+      "devices": {
+        "type": "app",
+        "singular": true,
+        "filter": {
+          "class": "airconditioning"
+        }
+      },
+      "api": {
+        "getChill": {
+          "method": "GET",
+          "path": "/chill"
+        },
+        "setMode": {
+          "method": "POST",
+          "path": "/mode"
+        },
+        "setTarget": {
+          "method": "POST",
+          "path": "/target"
+        }
+      },
+      "id": "openquatt-chill",
+      "settings": []
+    },
     "openquatt-heatpump": {
       "name": {
         "en": "OpenQuatt heat pump",
@@ -2275,6 +2560,112 @@
         "en": "Aux relay status",
         "nl": "Hulprelais-status"
       },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg"
+    },
+    "oq_chill_compressor": {
+      "type": "boolean",
+      "title": {
+        "en": "Compressor running",
+        "nl": "Compressor draait"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Compressor started",
+        "nl": "Compressor gestart"
+      },
+      "insightsTitleFalse": {
+        "en": "Compressor stopped",
+        "nl": "Compressor gestopt"
+      },
+      "icon": "/assets/icon.svg"
+    },
+    "oq_chill_fan": {
+      "type": "enum",
+      "title": {
+        "en": "Fan speed",
+        "nl": "Ventilatorstand"
+      },
+      "values": [
+        {
+          "id": "low",
+          "title": {
+            "en": "Low",
+            "nl": "Laag"
+          }
+        },
+        {
+          "id": "normal",
+          "title": {
+            "en": "Normal",
+            "nl": "Normaal"
+          }
+        },
+        {
+          "id": "high",
+          "title": {
+            "en": "High",
+            "nl": "Hoog"
+          }
+        }
+      ],
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "icon": "/assets/icon.svg"
+    },
+    "oq_chill_status": {
+      "type": "string",
+      "title": {
+        "en": "Status",
+        "nl": "Status"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icon.svg"
+    },
+    "oq_chill_water_tank": {
+      "type": "enum",
+      "title": {
+        "en": "Water tank",
+        "nl": "Waterbak"
+      },
+      "values": [
+        {
+          "id": "ok",
+          "title": {
+            "en": "OK",
+            "nl": "In orde"
+          }
+        },
+        {
+          "id": "half",
+          "title": {
+            "en": "Half full",
+            "nl": "Halfvol"
+          }
+        },
+        {
+          "id": "full",
+          "title": {
+            "en": "Full",
+            "nl": "Vol"
+          }
+        },
+        {
+          "id": "missing",
+          "title": {
+            "en": "Missing",
+            "nl": "Ontbreekt"
+          }
+        }
+      ],
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",

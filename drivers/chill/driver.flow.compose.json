@@ -1,0 +1,127 @@
+{
+  "triggers": [
+    {
+      "id": "chill_heating_started",
+      "title": {
+        "en": "Started heating",
+        "nl": "Is begonnen met verwarmen"
+      },
+      "hint": {
+        "en": "OpenQuatt switched the Chill to heating.",
+        "nl": "OpenQuatt heeft de Chill op verwarmen gezet."
+      }
+    },
+    {
+      "id": "chill_cooling_started",
+      "title": {
+        "en": "Started cooling",
+        "nl": "Is begonnen met koelen"
+      },
+      "hint": {
+        "en": "OpenQuatt switched the Chill to cooling.",
+        "nl": "OpenQuatt heeft de Chill op koelen gezet."
+      }
+    },
+    {
+      "id": "chill_stopped",
+      "title": {
+        "en": "Stopped heating or cooling",
+        "nl": "Is gestopt met verwarmen of koelen"
+      }
+    },
+    {
+      "id": "chill_water_tank_attention",
+      "title": {
+        "en": "The water tank is full or missing",
+        "nl": "De waterbak is vol of ontbreekt"
+      },
+      "tokens": [
+        {
+          "name": "state",
+          "type": "string",
+          "title": {
+            "en": "Water tank",
+            "nl": "Waterbak"
+          },
+          "example": {
+            "en": "Full",
+            "nl": "Vol"
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "chill_is_heating",
+      "title": {
+        "en": "Is !{{heating|not heating}}",
+        "nl": "Is !{{aan het verwarmen|niet aan het verwarmen}}"
+      }
+    },
+    {
+      "id": "chill_is_cooling",
+      "title": {
+        "en": "Is !{{cooling|not cooling}}",
+        "nl": "Is !{{aan het koelen|niet aan het koelen}}"
+      }
+    },
+    {
+      "id": "chill_water_tank_ok",
+      "title": {
+        "en": "The water tank !{{is|is not}} fine",
+        "nl": "De waterbak !{{is|is niet}} in orde"
+      },
+      "hint": {
+        "en": "Fine means in place and not full; half full still counts as fine.",
+        "nl": "In orde betekent geplaatst en niet vol; halfvol telt nog als in orde."
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "chill_set_fan",
+      "title": {
+        "en": "Set the fan speed",
+        "nl": "Zet de ventilatorstand"
+      },
+      "titleFormatted": {
+        "en": "Set the fan speed to [[fan]]",
+        "nl": "Zet de ventilatorstand op [[fan]]"
+      },
+      "args": [
+        {
+          "name": "fan",
+          "type": "dropdown",
+          "values": [
+            {
+              "id": "low",
+              "label": {
+                "en": "Low",
+                "nl": "Laag"
+              }
+            },
+            {
+              "id": "normal",
+              "label": {
+                "en": "Normal",
+                "nl": "Normaal"
+              }
+            },
+            {
+              "id": "high",
+              "label": {
+                "en": "High",
+                "nl": "Hoog"
+              }
+            }
+          ]
+        }
+      ],
+      "hint": {
+        "en": "OpenQuatt sends this speed along whenever the Chill runs.",
+        "nl": "OpenQuatt stuurt deze stand mee zodra de Chill draait."
+      }
+    }
+  ]
+}

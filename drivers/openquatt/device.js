@@ -12,6 +12,7 @@ const { STRATEGY_TO_OPTION, OPTION_TO_STRATEGY } = require('../../lib/heatingStr
 const { remoteLogin, MIN_PASSWORD_LENGTH } = require('../../lib/RemoteAccess');
 const { History } = require('../../lib/History');
 const { parseEnergyHistory } = require('../../lib/energyHistory');
+const { pairedChills } = require('../../lib/chill');
 
 // Per outdoor unit, the figures that tell how a compressor runs and cycles,
 // as `<capability>.hp1` and `.hp2`: entity suffix -> capability. The starts
@@ -318,6 +319,7 @@ class OpenQuattDevice extends Homey.Device {
     this.client = new OpenQuattClient(this._address(), this._credentials(this.getSettings()));
     this.client.on('connected', () => {
       this.setAvailable().catch(this.error);
+      this._notify({ type: 'available', available: true });
       // Establish the fault baseline once, after the initial state burst, so a
       // fault that already exists at app start does not fire a trigger.
       if (this._faultActive === null && !this._faultSettleTimer) {
@@ -335,6 +337,7 @@ class OpenQuattDevice extends Homey.Device {
     this.client.on('disconnected', err => {
       const reason = err && err.statusCode === 401 ? 'device.login_rejected' : 'device.unreachable';
       this.setUnavailable(this.homey.__(reason)).catch(this.error);
+      this._notify({ type: 'available', available: false });
       if (err) this.log(`disconnected: ${err.message}`);
     });
     this.client.on('state', state => this._onState(state));
@@ -558,6 +561,42 @@ class OpenQuattDevice extends Homey.Device {
       this._publisher = null;
     }
     if (this.client) this.client.close();
+    // Chill devices on this controller let go and look for it again.
+    this._notify({ type: 'gone' });
+    if (this._listeners) this._listeners.clear();
+  }
+
+  /**
+   * Chill devices (drivers/chill) ride on this controller's connection: they
+   * subscribe to its entity updates and availability instead of opening an
+   * event stream of their own on the ESP. Returns the unsubscribe function.
+   */
+  subscribe(listener) {
+    if (!this._listeners) this._listeners = new Set();
+    this._listeners.add(listener);
+    return () => this._listeners.delete(listener);
+  }
+
+  _notify(event) {
+    if (!this._listeners) return;
+    for (const listener of [...this._listeners]) {
+      try {
+        listener(event);
+      } catch (err) {
+        this.error(err);
+      }
+    }
+  }
+
+  /** The last frame of an entity as stored for the remote page ({ name, state, value }), or null. */
+  getEntity(id) {
+    const entities = this._entities || {};
+    return Object.prototype.hasOwnProperty.call(entities, id) ? entities[id] : null;
+  }
+
+  /** The Chill units paired on this controller (lib/chill pairedChills). */
+  getChills() {
+    return pairedChills(this._entities);
   }
 
   // Devices keep the class they were paired with; move older ones over.
@@ -884,6 +923,7 @@ class OpenQuattDevice extends Homey.Device {
 
   _onState(state) {
     this._storeEntity(state);
+    this._notify({ type: 'entity', id: state.id, entity: this._entities[state.id] });
 
     const telemetryKey = TELEMETRY_ENTITIES[state.id];
     if (telemetryKey) {

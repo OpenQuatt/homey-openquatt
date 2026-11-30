@@ -115,5 +115,9 @@
   "1.22.0": {
     "en": "The device now shows the Power House heat demand, the power Power House asks the heat pump for. The web app calls it Requested power. Insights logs it and you can put it on a Homey dashboard. It stays empty under the heating curve and while cooling, when Power House does not steer.",
     "nl": "Het apparaat toont nu de warmtevraag van Power House, het vermogen dat Power House aan de warmtepomp vraagt. De web-app noemt dit Gevraagd vermogen. Inzichten houdt de waarde bij en je kunt hem op een Homey-dashboard zetten. Onder de stooklijn en tijdens koelen blijft hij leeg, want dan stuurt Power House niet."
+  },
+  "1.23.0": {
+    "en": "Quatt Chill support: add every Chill that OpenQuatt has paired as its own device, with mode, target temperature, room temperature, humidity, fan speed and status, flow cards for heating, cooling and the water tank, and a new Chill widget to steer it from the dashboard. Needs OpenQuatt firmware with Chill support.",
+    "nl": "Ondersteuning voor de Quatt Chill: voeg elke Chill die OpenQuatt gekoppeld heeft toe als eigen apparaat, met modus, doeltemperatuur, ruimtetemperatuur, luchtvochtigheid, ventilatorstand en status, flowkaarten voor verwarmen, koelen en de waterbak, en een nieuwe Chill-widget om hem vanaf het dashboard te bedienen. Vereist OpenQuatt-firmware met Chill-ondersteuning."
   }
 }

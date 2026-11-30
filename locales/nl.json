@@ -23,5 +23,29 @@
   },
   "aux": {
     "hysteresis_not_confirmed": "De controller heeft de nieuwe hysterese van het hulprelais niet bevestigd"
+  },
+  "chill": {
+    "pair_no_controller": "Voeg eerst je OpenQuatt-controller toe: Chills komen via die controller binnen.",
+    "pair_none": "Er is nog geen Chill gekoppeld op je OpenQuatt-controller. Koppel hem in de OpenQuatt-webapp (Instellingen → Chill).",
+    "no_controller": "De OpenQuatt-controller van deze Chill staat niet in Homey",
+    "controller_unreachable": "De OpenQuatt-controller is niet bereikbaar",
+    "unpaired": "Deze Chill is niet meer gekoppeld op de OpenQuatt-controller",
+    "unavailable": "De Chill is nu niet bereikbaar via OpenQuatt",
+    "not_connected": "OpenQuatt heeft geen verbinding met deze Chill",
+    "invalid_value": "Ongeldige waarde",
+    "status": {
+      "offline": "Geen verbinding",
+      "fault": "Storing",
+      "blocked": "Blokkade: __reason__",
+      "heating": "Verwarmt",
+      "cooling": "Koelt",
+      "off": "Uit"
+    },
+    "tank": {
+      "ok": "In orde",
+      "half": "Halfvol",
+      "full": "Vol",
+      "missing": "Ontbreekt"
+    }
   }
 }

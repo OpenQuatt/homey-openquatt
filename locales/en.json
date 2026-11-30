@@ -23,5 +23,29 @@
   },
   "aux": {
     "hysteresis_not_confirmed": "The controller did not confirm the new aux relay hysteresis"
+  },
+  "chill": {
+    "pair_no_controller": "Add your OpenQuatt controller first: Chills are added through it.",
+    "pair_none": "No Chill is paired on your OpenQuatt controller yet. Pair it in the OpenQuatt web app (Settings → Chill).",
+    "no_controller": "The OpenQuatt controller of this Chill is not in Homey",
+    "controller_unreachable": "The OpenQuatt controller is unreachable",
+    "unpaired": "This Chill is no longer paired on the OpenQuatt controller",
+    "unavailable": "The Chill cannot be reached through OpenQuatt right now",
+    "not_connected": "OpenQuatt has no connection with this Chill",
+    "invalid_value": "Invalid value",
+    "status": {
+      "offline": "No connection",
+      "fault": "Fault",
+      "blocked": "Blocked: __reason__",
+      "heating": "Heating",
+      "cooling": "Cooling",
+      "off": "Off"
+    },
+    "tank": {
+      "ok": "OK",
+      "half": "Half full",
+      "full": "Full",
+      "missing": "Missing"
+    }
   }
 }

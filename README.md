@@ -61,6 +61,25 @@ Set a login on the controller? Fill in the same username and password under *Con
 - **Conditions** — is heating, is cooling, a fault is active, is defrosting, the boiler is active, silent mode is active, aux relay function is …, the heating permission source is …, the room temperature source is …, the heating strategy is …, a dew point is available, cooling is permitted, the water flow is above a value you choose
 - **Actions** — set manual cooling enable, force control mode (standby / circulate / anti-freeze / automatic), set silent mode override, set boiler assist, set OpenQuatt control on/off, set aux relay function, set the aux relay temperature hysteresis, switch the R2 relay (external control mode), send a dew point to the controller, update the dew point for a room from temperature + humidity, send the outside temperature / room temperature / room setpoint, send a supply target, hand the supply target back to the heating curve, send a heating curve offset, set the heating permission source, set the room temperature source, set the heating strategy, set extended heating (Power House), set the heating permission, set the cooling permission
 
+### Quatt Chill
+
+Has OpenQuatt paired one or more Quatt Chill room units through its Chill support? Add each of them as its own device: *Add device → OpenQuatt → Quatt Chill (via OpenQuatt)* lists every Chill paired on your OpenQuatt controllers. Add the controller first; the Chills ride on its connection, so they add no load on the ESP.
+
+> Chill support in OpenQuatt is still in development and not yet in an OpenQuatt release.
+
+| Capability | Source |
+|---|---|
+| On / off | off is the Chill's manual mode *off*; on brings back its last mode |
+| Mode: automatic, heat, cool, off | the Chill's manual mode in OpenQuatt, switchable from Homey |
+| Target temperature (16–31 °C) | the Chill's target, for heating and cooling alike |
+| Room temperature and humidity | measured by the Chill, while OpenQuatt is connected to it |
+| Status | heating, cooling or off, or why not: no connection, a fault, or a block such as *water too cold* |
+| Fan speed: low, normal, high | the speed OpenQuatt sends along whenever the Chill runs |
+| Compressor running, fault, water tank | live from the Chill |
+| Water in and out | the loop water through the Chill |
+
+The device is an air conditioner in Homey, so the standard cards for mode, target temperature and on/off work as with any thermostat. On top of that: **triggers** for started heating, started cooling, stopped, and a full or missing water tank; **conditions** for is heating, is cooling and the water tank is fine; an **action** to set the fan speed. A Chill that moves to another slot in OpenQuatt keeps its device in Homey; one that is unpaired there shows as unavailable.
+
 ### Dew point & cooling safety
 
 OpenQuatt only cools when it knows the indoor dew point: the supply water must stay above it (plus a safety margin), or condensation would form on your floor and pipes. This app can feed that dew point straight from the sensors you already have in Homey — the same role the Home Assistant dynamic-cooling package plays, including the identical Magnus formula and highest-room-wins aggregation.
@@ -132,6 +151,12 @@ The supply target goes further: it replaces the heating curve's own target, room
 - The unit's own active failures in red
 - Pick HP1 or HP2 in the widget settings; on a duo installation, place one of each
 
+**OpenQuatt Chill** — one Chill to steer from the dashboard:
+
+- The room temperature and humidity, the target with − and + buttons, and off / auto / cool / heat in one tap
+- A status badge (heating, cooling, off, blocked, fault, no connection) and a footer that warns about a full or missing water tank or tells why the unit is blocked
+- Pick the Chill in the widget's device setting; place one widget per Chill
+
 ### Remote access
 
 Away from home, you can still look at the controller: a read-only page in the style of the OpenQuatt web app, refreshed every five seconds.
@@ -172,6 +197,8 @@ The app talks to the ESPHome web server that OpenQuatt already runs on port 80 �
 - **Commands**: the REST routes, addressed by URL-encoded display name (`POST /switch/Manual%20Cooling%20Enable/turn_on`). These also reach `internal: true` entities such as the aux relay configuration.
 - **Login**: when one is set on the controller, every request carries it as HTTP Basic auth, the way the controller checks it.
 
+Chill devices open no connection of their own: they listen to the controller's stream and send their commands through it.
+
 Unlike the Home Assistant integration (which uses the ESPHome native API on port 6053), no API encryption key or pairing window is needed. The load on the ESP equals a single open browser tab of the web UI, and there are **zero runtime npm dependencies**.
 
 ## 🚀 Installation
@@ -198,6 +225,7 @@ homey app run        # live install with log streaming and widget hot-reload
 ```
 
 - Entity → capability wiring lives in `drivers/openquatt/device.js` (`ENTITY_CAPABILITIES`); widget-only telemetry in `TELEMETRY_ENTITIES`, and the per-unit values of the heat pump widget in `HEATPUMP_ENTITIES`.
+- The Chill entities per slot and their mapping live in `lib/chill.js`; `drivers/chill/device.js` subscribes to the controller device (`subscribe`, `getEntity`, `getChills`).
 - The transport is `lib/OpenQuattClient.js` — a native-API transport could be added later behind the same interface.
 - `.homeycompose/` is the source of truth; `app.json` is generated by the CLI.
 - Keep the connection count low: OpenQuatt is heap-constrained on the ESP32. One persistent SSE client is fine; several are not.

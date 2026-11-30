@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* The widget itself must never scroll; vertical swipe gestures should
+       pass through to the Homey app's dashboard. */
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    /* Same palette as the other OpenQuatt widgets; .oq-dark is the fallback
+       for dashboards without the .homey-dark-mode class (see syncTheme). */
+    :root {
+      --oq-primary: #0f1724;
+      --oq-accent: #ea580c;
+      --oq-accent-soft: rgba(234, 88, 12, 0.14);
+      --oq-cool: #0284c7;
+      --oq-cool-soft: rgba(14, 165, 233, 0.14);
+      --oq-line: rgba(128, 144, 168, 0.28);
+      --oq-chip: rgba(128, 144, 168, 0.14);
+    }
+    .homey-dark-mode, .oq-dark {
+      --oq-primary: #f8fafc;
+      --oq-accent: #f97316;
+      --oq-accent-soft: rgba(249, 115, 22, 0.18);
+      --oq-cool: #38bdf8;
+      --oq-cool-soft: rgba(56, 189, 248, 0.16);
+      --oq-line: rgba(148, 163, 184, 0.22);
+      --oq-chip: rgba(148, 163, 184, 0.14);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--homey-text-color, #1c2b3a);
+      padding: var(--homey-su-4, 16px);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .name {
+      min-width: 0;
+      font-size: 16px;
+      font-weight: var(--homey-font-weight-bold, 700);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .badge {
+      margin-left: auto;
+      flex: 0 0 auto;
+      font-size: var(--homey-font-size-small, 14px);
+      font-weight: var(--homey-font-weight-medium, 500);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.idle  { background: rgba(128, 144, 168, 0.18); color: var(--homey-text-color-light, #6b7a8c); }
+    .badge.heat  { background: var(--oq-accent-soft); color: var(--oq-accent); }
+    .badge.cool  { background: var(--oq-cool-soft);   color: var(--oq-cool); }
+    .badge.warn  { background: rgba(217, 119, 6, 0.16); color: #d97706; }
+    .badge.off   { background: rgba(220, 68, 68, 0.14); color: var(--homey-text-color-danger, #dc4444); }
+
+    .brandline {
+      position: relative;
+      height: 2px;
+      border-radius: 1px;
+      margin: 10px 0 12px;
+      background: var(--oq-line);
+    }
+    .brandline::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 44px;
+      border-radius: 1px;
+      background: var(--oq-accent);
+    }
+
+    .main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .label {
+      font-size: 13px;
+      color: var(--homey-text-color-light, #6b7a8c);
+      white-space: nowrap;
+    }
+    .room .value {
+      font-size: 34px;
+      line-height: 1.1;
+      font-weight: var(--homey-font-weight-bold, 700);
+      font-variant-numeric: tabular-nums;
+    }
+    .room .value .unit { font-size: 16px; font-weight: 400; color: var(--homey-text-color-light, #6b7a8c); }
+    .room .humidity { font-size: 13px; color: var(--homey-text-color-light, #6b7a8c); }
+
+    .target { text-align: center; }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .stepper button {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--oq-line);
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .stepper .value {
+      min-width: 64px;
+      font-size: 22px;
+      font-weight: var(--homey-font-weight-bold, 700);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Columns sized to their labels, so "Verwarmen" fits on a narrow widget. */
+    .modes {
+      display: grid;
+      grid-template-columns: 0.8fr 0.9fr 1fr 1.25fr;
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .modes button {
+      min-height: 36px;
+      padding: 0 2px;
+      border: 1px solid var(--oq-line);
+      border-radius: 10px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 12px;
+      font-weight: var(--homey-font-weight-medium, 500);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .modes button.active { border-color: var(--oq-accent); background: var(--oq-accent-soft); color: var(--oq-accent); }
+    .modes button.active.cool { border-color: var(--oq-cool); background: var(--oq-cool-soft); color: var(--oq-cool); }
+    .modes button.active.idle { border-color: var(--oq-line); background: var(--oq-chip); color: inherit; }
+    button:disabled { opacity: 0.5; cursor: default; }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--homey-text-color-light, #6b7a8c);
+    }
+    .footer .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .footer.problem { color: var(--homey-text-color-danger, #dc4444); }
+    .footer .time { margin-left: auto; flex: 0 0 auto; }
+
+    .empty {
+      display: none;
+      text-align: center;
+      padding: 24px 8px;
+      color: var(--homey-text-color-light, #6b7a8c);
+    }
+    body.is-empty .empty { display: block; }
+    body.is-empty .header, body.is-empty .brandline, body.is-empty .main,
+    body.is-empty .modes, body.is-empty .footer { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="name" id="name">Chill</div>
+    <div class="badge idle" id="badge">…</div>
+  </div>
+
+  <div class="brandline"></div>
+
+  <div class="main">
+    <div class="room">
+      <div class="label" id="l-room">Room</div>
+      <div class="value" id="room">—</div>
+      <div class="humidity" id="humidity"></div>
+    </div>
+    <div class="target">
+      <div class="label" id="l-target">Target</div>
+      <div class="stepper">
+        <button type="button" id="down" aria-label="−">−</button>
+        <div class="value" id="target">—</div>
+        <button type="button" id="up" aria-label="+">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modes" id="modes">
+    <button type="button" data-mode="off" id="m-off">Off</button>
+    <button type="button" data-mode="auto" id="m-auto">Auto</button>
+    <button type="button" data-mode="cool" id="m-cool">Cool</button>
+    <button type="button" data-mode="heat" id="m-heat">Heat</button>
+  </div>
+
+  <div class="footer" id="footer">
+    <div class="text" id="footnote"></div>
+    <div class="time" id="time"></div>
+  </div>
+
+  <div class="empty" id="empty">No Chill added</div>
+
+  <script type="text/javascript">
+    // UI strings; English is the default, Dutch follows the Homey language.
+    const I18N = {
+      en: {
+        room: 'Room',
+        target: 'Target',
+        humidity: h => `${h} % RH`,
+        off: 'Off',
+        auto: 'Auto',
+        cool: 'Cool',
+        heat: 'Heat',
+        status: {
+          offline: 'No connection', fault: 'Fault', blocked: 'Blocked', heating: 'Heating', cooling: 'Cooling', off: 'Off',
+        },
+        unavailable: 'Unavailable',
+        compressorOn: 'Compressor running',
+        compressorOff: 'Compressor idle',
+        tankFull: 'Water tank full',
+        tankMissing: 'Water tank missing',
+        empty: 'No Chill added yet',
+      },
+      nl: {
+        room: 'Ruimte',
+        target: 'Doel',
+        humidity: h => `${h} % RV`,
+        off: 'Uit',
+        auto: 'Auto',
+        cool: 'Koelen',
+        heat: 'Verwarmen',
+        status: {
+          offline: 'Geen verbinding', fault: 'Storing', blocked: 'Blokkade', heating: 'Verwarmt', cooling: 'Koelt', off: 'Uit',
+        },
+        unavailable: 'Niet beschikbaar',
+        compressorOn: 'Compressor draait',
+        compressorOff: 'Compressor staat stil',
+        tankFull: 'Waterbak vol',
+        tankMissing: 'Waterbak ontbreekt',
+        empty: 'Nog geen Chill toegevoegd',
+      },
+    };
+    const BADGES = {
+      offline: 'off', fault: 'off', blocked: 'warn', heating: 'heat', cooling: 'cool', off: 'idle',
+    };
+    const MODE_STYLE = {
+      off: 'idle', auto: 'idle', cool: 'cool', heat: '',
+    };
+    const MIN = 16;
+    const MAX = 31;
+    const STEP = 0.5;
+    // A target change is sent once the taps stop; until the controller echoes
+    // it, refreshes keep showing the local value.
+    const SEND_DELAY_MS = 900;
+    const HOLD_MS = 6000;
+
+    let t9n = I18N.en;
+    let state = null;
+    let localTarget = null;
+    let targetHoldUntil = 0;
+    let sendTimer = null;
+
+    const $ = id => document.getElementById(id);
+    const num = v => (typeof v === 'number' && isFinite(v) ? v : null);
+
+    function syncTheme() {
+      const rgb = (getComputedStyle(document.body).color.match(/\d+(\.\d+)?/g) || []).map(Number);
+      if (rgb.length < 3) return;
+      const luminance = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+      document.documentElement.classList.toggle('oq-dark', luminance > 128);
+    }
+
+    function applyLanguage(language) {
+      t9n = I18N[language] || I18N.en;
+      $('l-room').textContent = t9n.room;
+      $('l-target').textContent = t9n.target;
+      ['off', 'auto', 'cool', 'heat'].forEach(mode => { $(`m-${mode}`).textContent = t9n[mode]; });
+      $('empty').textContent = t9n.empty;
+    }
+
+    function showTarget(value) {
+      const n = num(value);
+      $('target').textContent = n === null ? '—' : `${n.toFixed(1)}°`;
+    }
+
+    function render(next) {
+      state = next;
+      applyLanguage(next.language);
+      document.body.classList.toggle('is-empty', !next.paired);
+      if (!next.paired) return;
+
+      $('name').textContent = next.name || 'Chill';
+      const key = next.status && next.status.key;
+      const badge = $('badge');
+      if (!next.available) {
+        badge.textContent = t9n.unavailable;
+        badge.className = 'badge off';
+      } else {
+        badge.textContent = t9n.status[key] || next.statusText || '…';
+        badge.className = `badge ${BADGES[key] || 'idle'}`;
+      }
+
+      const room = num(next.room);
+      $('room').innerHTML = room === null ? '—' : `${room.toFixed(1)}<span class="unit">°C</span>`;
+      const humidity = num(next.humidity);
+      $('humidity').textContent = humidity === null ? '' : t9n.humidity(Math.round(humidity));
+
+      if (Date.now() >= targetHoldUntil || num(next.target) === localTarget) {
+        localTarget = num(next.target);
+        targetHoldUntil = 0;
+      }
+      showTarget(localTarget);
+
+      document.querySelectorAll('#modes button').forEach(button => {
+        const active = button.dataset.mode === next.mode;
+        button.className = active ? `active ${MODE_STYLE[button.dataset.mode]}`.trim() : '';
+        button.disabled = !next.available;
+      });
+      $('down').disabled = !next.available || localTarget === null;
+      $('up').disabled = !next.available || localTarget === null;
+
+      const footer = $('footer');
+      // Footer: a water tank problem first, then why the unit is blocked, else the compressor.
+      const tankProblem = next.tank === 'full' ? t9n.tankFull : next.tank === 'missing' ? t9n.tankMissing : null;
+      const reason = next.available && key === 'blocked' && next.status.reason
+        ? next.status.reason.charAt(0).toUpperCase() + next.status.reason.slice(1)
+        : null;
+      footer.classList.toggle('problem', Boolean(tankProblem || reason));
+      $('footnote').textContent = tankProblem || reason
+        || (next.compressor === null ? '' : next.compressor ? t9n.compressorOn : t9n.compressorOff);
+      $('time').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function onHomeyReady(Homey) {
+      Homey.ready();
+      const ids = typeof Homey.getDeviceIds === 'function' ? Homey.getDeviceIds() : [];
+      const device = ids && ids[0] ? ids[0] : '';
+
+      let busy = false;
+      const refresh = async () => {
+        if (busy) return;
+        busy = true;
+        syncTheme();
+        try {
+          render(await Homey.api('GET', `/chill?device=${encodeURIComponent(device)}`, {}));
+        } catch (err) {
+          $('badge').textContent = t9n.unavailable;
+          $('badge').className = 'badge off';
+        } finally {
+          busy = false;
+        }
+      };
+
+      document.querySelectorAll('#modes button').forEach(button => {
+        button.addEventListener('click', async () => {
+          if (!state || !state.available) return;
+          if (typeof Homey.hapticFeedback === 'function') Homey.hapticFeedback();
+          // Show the choice at once; the next refresh confirms it.
+          document.querySelectorAll('#modes button').forEach(other => {
+            other.className = other === button ? `active ${MODE_STYLE[other.dataset.mode]}`.trim() : '';
+          });
+          try {
+            await Homey.api('POST', '/mode', { device: device || null, mode: button.dataset.mode });
+          } catch (err) { /* the refresh shows what the controller kept */ }
+          setTimeout(refresh, 1500);
+        });
+      });
+
+      const nudge = delta => {
+        if (!state || !state.available || localTarget === null) return;
+        if (typeof Homey.hapticFeedback === 'function') Homey.hapticFeedback();
+        localTarget = Math.min(MAX, Math.max(MIN, Math.round((localTarget + delta) / STEP) * STEP));
+        targetHoldUntil = Date.now() + HOLD_MS;
+        showTarget(localTarget);
+        clearTimeout(sendTimer);
+        sendTimer = setTimeout(async () => {
+          try {
+            await Homey.api('POST', '/target', { device: device || null, target: localTarget });
+          } catch (err) {
+            targetHoldUntil = 0;
+          }
+          setTimeout(refresh, 1500);
+        }, SEND_DELAY_MS);
+      };
+      $('down').addEventListener('click', () => nudge(-STEP));
+      $('up').addEventListener('click', () => nudge(STEP));
+
+      refresh();
+      setInterval(refresh, 5000);
+    }
+  </script>
+</body>
+</html>

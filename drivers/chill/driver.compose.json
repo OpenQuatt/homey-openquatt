@@ -1,0 +1,80 @@
+{
+  "name": {
+    "en": "Quatt Chill (via OpenQuatt)",
+    "nl": "Quatt Chill (via OpenQuatt)"
+  },
+  "class": "airconditioning",
+  "capabilities": [
+    "onoff",
+    "thermostat_mode",
+    "target_temperature",
+    "measure_temperature",
+    "measure_humidity",
+    "oq_chill_status",
+    "oq_chill_fan",
+    "oq_chill_compressor",
+    "oq_chill_water_tank",
+    "alarm_generic",
+    "measure_temperature.water_in",
+    "measure_temperature.water_out"
+  ],
+  "capabilitiesOptions": {
+    "target_temperature": {
+      "title": {
+        "en": "Target temperature",
+        "nl": "Doeltemperatuur"
+      },
+      "min": 16,
+      "max": 31,
+      "step": 0.5
+    },
+    "measure_temperature": {
+      "title": {
+        "en": "Room temperature",
+        "nl": "Ruimtetemperatuur"
+      }
+    },
+    "alarm_generic": {
+      "title": {
+        "en": "Fault",
+        "nl": "Storing"
+      }
+    },
+    "measure_temperature.water_in": {
+      "title": {
+        "en": "Water in",
+        "nl": "Water in"
+      }
+    },
+    "measure_temperature.water_out": {
+      "title": {
+        "en": "Water out",
+        "nl": "Water uit"
+      }
+    }
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "lan"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ]
+}
